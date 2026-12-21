@@ -21,8 +21,12 @@ const recent = posts.slice(0, 5);
 				))}
 				<g fill="currentColor">
 					<circle r="9" />
-					<circle cx="-78" r="4" />
-					<circle cx="78" transform="rotate(57)" r="4" />
+					<g transform="rotate(180)">
+						<circle class="electron" cx="78" r="4" />
+					</g>
+					<g transform="rotate(57)">
+						<circle class="electron faster" cx="78" r="4" />
+					</g>
 				</g>
 			</g>
 		</svg>
@@ -53,6 +57,23 @@ const recent = posts.slice(0, 5);
 		width: 100%;
 		max-width: 13rem;
 		justify-self: end;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		@supports (offset-path: ellipse(78px 24px at 0 0)) {
+			.electron {
+				cx: 0;
+				offset-path: ellipse(78px 24px at 0 0);
+				animation: orbit 25s linear infinite;
+			}
+			.faster {
+				animation-duration: 15s;
+			}
+		}
+	}
+	@keyframes orbit {
+		to {
+			offset-distance: 100%;
+		}
 	}
 	.intro p {
 		max-width: 26rem;
