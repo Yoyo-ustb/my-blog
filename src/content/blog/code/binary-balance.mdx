@@ -1,0 +1,82 @@
+---
+title: 'When Do the 1s Outnumber the 0s?'
+description: 'The binary forms of 10 and 11 both start with 101. How can we use the work we already did for 5?'
+pubDate: '2026-12-21'
+---
+
+import BinaryBalance from '../../../components/BinaryBalance.astro';
+
+Today I worked on [Luogu B2140 (Binary Classification)](https://www.luogu.com.cn/problem/B2140). The problem asks how many integers from `1` to `n` fall into each of two groups. Write each number in binary without leading zeros. If the 1s outnumber the 0s, it goes in group A. Everything else goes in group B, including ties.
+
+With `n` capped at 1,000, counting the bits from scratch each time would work just fine. What caught my eye was how much of that work I could reuse.
+
+- **5** is `101`.
+- **10** is `1010`.
+- **11** is `1011`.
+
+By the time I get to 10, I've already counted the first three bits. And I'm about to count them *again* for 11.
+
+## Keep the difference
+
+I only need to know which digit wins, so I keep a single score, `dp[i]`. Each 1 adds a point and each 0 takes one away.
+
+The score for 5 is `2 - 1 = 1`. Appending a 0 gives me 10 and drops the score to zero, a tie. Appending a 1 to the same prefix gives me 11 and raises the score to two.
+
+<BinaryBalance />
+
+For any positive integer `i`, integer division by 2 drops the last bit. That makes `dp[i / 2]` the score of the prefix. The remainder, `i % 2`, tells me which bit I dropped and whether to add or subtract a point.
+
+```cpp
+dp[i] = dp[i / 2]
+      + (i % 2 == 1 ? 1 : -1);
+```
+
+This is where dynamic programming comes in. Since `i / 2` is always smaller than `i`, a loop from 1 to `n` visits every nonempty prefix before I need it.
+
+There's one small catch. **`dp[0]` stands for the empty prefix.** It has a score of zero. That way, when the loop reaches 1, the first bit earns a point without an imaginary leading zero cancelling it out.
+
+## Putting it together
+
+I increment `a` whenever the score is strictly positive. That leaves `n - a` numbers with a tie or more 0s than 1s.
+
+```cpp
+#include <iostream>
+#include <vector>
+using namespace std;
+
+int main()
+{
+    ios::sync_with_stdio(false);
+    cin.tie(0);
+
+    int n;
+    cin >> n;
+
+    vector<int> dp(n + 1, 0);
+    int a = 0;
+
+    for (int i = 1; i <= n; i++)
+    {
+        if (i % 2 == 1)
+        {
+            dp[i] = dp[i / 2] + 1;
+        }
+        else
+        {
+            dp[i] = dp[i / 2] - 1;
+        }
+
+        if (dp[i] > 0)
+        {
+            a++;
+        }
+    }
+
+    cout << a << " " << n - a;
+    return 0;
+}
+```
+
+Try `n = 5`. The binary strings are `1`, `10`, `11`, `100`, and `101`. Three have positive scores. The tie (`10`) and the one with more zeros (`100`) both go into `n - a`, so the output is `3 2`.
+
+The loop takes **O(n) time** and the table uses **O(n) space**. My favorite part is that even when a number has twenty bits, the loop only has to look at the last one.

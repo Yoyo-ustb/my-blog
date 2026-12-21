@@ -11,6 +11,7 @@ import HeaderLink from './HeaderLink.astro';
 		<div class="internal-links">
 			<HeaderLink href="/">Home</HeaderLink>
 			<HeaderLink href="/blog">Blog</HeaderLink>
+			<HeaderLink href="/blog/code">Code Notes</HeaderLink>
 			<HeaderLink href="/about">About</HeaderLink>
 		</div>
 		<div class="social-links">
@@ -64,6 +65,20 @@ import HeaderLink from './HeaderLink.astro';
 	@media (max-width: 720px) {
 		.social-links {
 			display: none;
+		}
+	}
+	@media (max-width: 480px) {
+		nav {
+			flex-direction: column;
+			padding-top: 0.75em;
+		}
+		.internal-links {
+			display: flex;
+			justify-content: space-between;
+			width: 100%;
+		}
+		.internal-links a {
+			padding: 0.6em 0;
 		}
 	}
 </style>

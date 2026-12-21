@@ -1,0 +1,91 @@
+<figure class="binary-balance" hidden>
+	<figcaption>Try changing <i>i</i> by one. Watch the last bit.</figcaption>
+	<div class="controls">
+		<button type="button" aria-label="Decrease i">−</button>
+		<output aria-live="polite">
+			<span class="bits"><span class="number"></span> = <span class="prefix"></span><b></b><sub>2</sub></span>
+			<span class="score"></span>
+		</output>
+		<button type="button" aria-label="Increase i">+</button>
+	</div>
+</figure>
+
+<script>
+	const figure = document.querySelector<HTMLElement>('.binary-balance')!;
+	const number = figure.querySelector('.number')!;
+	const prefix = figure.querySelector('.prefix')!;
+	const lastBit = figure.querySelector('b')!;
+	const score = figure.querySelector('.score')!;
+	const [minus, plus] = figure.querySelectorAll('button');
+	const dp = [0];
+	for (let i = 1; i <= 31; i++) {
+		dp[i] = dp[Math.floor(i / 2)] + (i % 2 ? 1 : -1);
+	}
+
+	let i = 10;
+	function show(value: number) {
+		i = value;
+		const parent = Math.floor(i / 2);
+		number.textContent = String(i);
+		prefix.textContent = i.toString(2).slice(0, -1);
+		lastBit.textContent = String(i % 2);
+		score.textContent = `dp[${i}] = dp[${parent}] ${i % 2 ? '+' : '−'} 1 = ${dp[i]}`;
+		minus.disabled = i === 1;
+		plus.disabled = i === dp.length - 1;
+	}
+
+	minus.onclick = () => show(i - 1);
+	plus.onclick = () => show(i + 1);
+	show(i);
+	figure.hidden = false;
+</script>
+
+<style>
+	figure {
+		margin: 1.5em 0;
+		padding: 1em;
+		background: rgba(var(--gray-light), 0.45);
+		border-radius: 8px;
+		text-align: center;
+	}
+	figcaption {
+		font-size: 0.9em;
+		margin-bottom: 0.8em;
+	}
+	.controls {
+		display: flex;
+		align-items: center;
+		justify-content: space-around;
+	}
+	button {
+		background: white;
+		border: 1px solid rgb(var(--gray-light));
+		border-radius: 50%;
+		width: 44px;
+		height: 44px;
+		font-size: 1.4em;
+		cursor: pointer;
+	}
+	b, button {
+		color: var(--accent);
+	}
+	button:disabled {
+		opacity: 0.4;
+		cursor: default;
+	}
+	output {
+		font: clamp(0.75rem, 3vw, 1rem)/1.8 monospace;
+	}
+	.bits {
+		display: block;
+		font-size: 1.4em;
+	}
+	b {
+		background: #dde2ff;
+	}
+	@media (max-width: 480px) {
+		figure {
+			padding: 0.75em 0;
+		}
+	}
+</style>
