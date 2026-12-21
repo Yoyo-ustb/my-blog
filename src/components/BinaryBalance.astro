@@ -44,13 +44,14 @@
 	figure {
 		margin: 1.5em 0;
 		padding: 1em;
-		background: rgba(var(--gray-light), 0.45);
+		background: var(--tint);
 		border-radius: 8px;
 		text-align: center;
 	}
 	figcaption {
-		font-size: 0.9em;
+		font: 1rem/1.5 var(--font-atkinson);
 		margin-bottom: 0.8em;
+		text-wrap: balance;
 	}
 	.controls {
 		display: flex;
@@ -58,8 +59,8 @@
 		justify-content: space-around;
 	}
 	button {
-		background: white;
-		border: 1px solid rgb(var(--gray-light));
+		background: var(--paper);
+		border: 1px solid var(--rule);
 		border-radius: 50%;
 		width: 44px;
 		height: 44px;
@@ -67,21 +68,24 @@
 		cursor: pointer;
 	}
 	b, button {
-		color: var(--accent);
+		color: var(--gold);
+	}
+	button:enabled:hover {
+		border-color: currentColor;
 	}
 	button:disabled {
 		opacity: 0.4;
 		cursor: default;
 	}
 	output {
-		font: clamp(0.75rem, 3vw, 1rem)/1.8 monospace;
+		font: clamp(0.75rem, 3vw, 1rem)/1.8 var(--mono);
 	}
 	.bits {
 		display: block;
 		font-size: 1.4em;
 	}
 	b {
-		background: #dde2ff;
+		background: var(--highlight);
 	}
 	@media (max-width: 480px) {
 		figure {

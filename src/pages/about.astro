@@ -1,29 +1,21 @@
 ---
-import AboutHeroImage from '../assets/blog-placeholder-about.jpg';
-import Layout from '../layouts/BlogPost.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
 ---
 
-<Layout
-	title="About Me"
-	description="A little bit about me."
-	pubDate={new Date('August 08 2021')}
-	heroImage={AboutHeroImage}
->
-	<p>
-		Hi, I'm Yoyo. I'm a developer who enjoys building things for the web and learning something
-		new every day.
-	</p>
-
-	<p>
-		I started this blog to document what I learn, share projects I'm working on, and keep a record
-		of my progress along the way.
-	</p>
-
-	<p>
-		You can find my code on <a href="https://github.com/Yoyo-ustb">GitHub</a>.
-	</p>
-
-	<p>
-		You can find my articles and photos on <a href="/wechat">WeChat Official Account</a>.
-	</p>
-</Layout>
+<SiteLayout title="About" description="A little about Yoyo Jin and this blog.">
+	<div class="prose">
+		<h1>About me</h1>
+		<p>
+			Hi, I’m Yoyo. I’m a developer who enjoys building things for the web and learning something
+			new every day.
+		</p>
+		<p>
+			I started <a href="/blog/hello-world/">this blog</a> to document what I learn, share projects
+			I’m working on, and keep a record of my progress along the way.
+		</p>
+		<p>
+			You can find my code on <a href="https://github.com/Yoyo-ustb">GitHub</a>
+			and my articles and photos on <a href="/wechat/">WeChat</a>.
+		</p>
+	</div>
+</SiteLayout>

@@ -1,6 +1,6 @@
 ---
 title: 'Hello World!'
-description: 'Why I started this blog.'
+description: 'On starting a blog and leaving a trace of what I learn.'
 pubDate: '2026-10-11'
 ---
 

@@ -1,0 +1,77 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import FormattedDate from './FormattedDate.astro';
+
+interface Props {
+	posts: CollectionEntry<'blog'>[];
+}
+
+const { posts } = Astro.props;
+---
+
+<ul>
+	{posts.map(({ id, data }) => (
+		<li>
+			<a href={`/blog/${id}/`}>
+				<FormattedDate date={data.pubDate} />
+				<div>
+					<h2>{data.title}</h2>
+					<p>{data.description}</p>
+				</div>
+				<span aria-hidden="true">↗</span>
+			</a>
+		</li>
+	))}
+</ul>
+
+<style>
+	ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	a {
+		display: grid;
+		grid-template-columns: 7.25rem 1fr auto;
+		align-items: baseline;
+		gap: 1rem;
+		padding: 1.65rem 0;
+		border-top: 1px solid var(--rule);
+		color: var(--ink);
+		text-decoration: none;
+	}
+	h2 {
+		font-size: clamp(1.4rem, 3.2vw, 1.85rem);
+	}
+	p {
+		margin-top: 0.4rem;
+		color: var(--muted);
+		font-size: 1rem;
+		line-height: 1.55;
+	}
+	span {
+		color: var(--gold);
+		font-size: 1.25rem;
+	}
+	a:is(:hover, :focus-visible) h2 {
+		color: var(--gold);
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		span {
+			transition: transform 160ms ease;
+		}
+		a:hover span {
+			transform: translate(3px, -3px);
+		}
+	}
+	@media (max-width: 600px) {
+		a {
+			grid-template-columns: 1fr auto;
+			gap: 0.45rem;
+			padding-block: 1.25rem;
+		}
+		a :global(time) {
+			grid-column: 1 / -1;
+		}
+	}
+</style>
