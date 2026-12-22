@@ -1,0 +1,125 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import BaseHead from '../components/BaseHead.astro';
+import { SITE_TITLE } from '../consts';
+
+type Props = CollectionEntry<'blog'>['data'];
+const { title, description, pubDate, heroImage } = Astro.props;
+const date = pubDate.toLocaleDateString('en-US', {
+	month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC',
+});
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead title={`${title} | ${SITE_TITLE}`} description={description} image={heroImage} />
+		<link rel="preload" as="font" href="/fonts/great-vibes-latin.woff2" type="font/woff2" crossorigin />
+	</head>
+	<body>
+		<main>
+			<a href="/">
+				<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+					<path d="M21 12H3m7-7-7 7 7 7" />
+				</svg>
+				{SITE_TITLE}
+			</a>
+			<header>
+				<time datetime={pubDate.toISOString()}>{date}</time>
+				<h1>{title}</h1>
+			</header>
+			<slot />
+		</main>
+	</body>
+</html>
+
+<style>
+	@font-face {
+		font-family: 'Great Vibes';
+		src: url('/fonts/great-vibes-latin.woff2') format('woff2');
+		font-display: swap;
+	}
+	body {
+		background: #061831;
+		color: #fff9e9;
+		padding: 0;
+		max-width: none;
+		--gold: #ffdfa2;
+		--inset: clamp(1.1rem, 3.5vw, 4rem);
+		--top: clamp(0.85rem, 3.5svh, 2.5rem);
+	}
+	main {
+		position: relative;
+		isolation: isolate;
+		overflow: hidden;
+		padding: 0;
+		height: 100vh;
+		height: 100dvh;
+		min-height: 22rem;
+	}
+	a {
+		position: absolute;
+		z-index: 1;
+		top: var(--top);
+		left: var(--inset);
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		height: 44px;
+		color: inherit;
+		font: 1.25rem var(--serif);
+		letter-spacing: -0.035em;
+		text-decoration: none;
+	}
+	header {
+		position: absolute;
+		z-index: 1;
+		top: 12.5%;
+		left: 50%;
+		transform: translate(-50%, -50%);
+		text-align: center;
+		white-space: nowrap;
+		pointer-events: none;
+	}
+	time {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 1rem;
+		color: var(--gold);
+		font: 0.75rem/1.3 var(--font-atkinson);
+		text-transform: uppercase;
+		letter-spacing: 0.26em;
+	}
+	time::before, time::after {
+		content: '';
+		width: 3rem;
+		height: 1px;
+		background: linear-gradient(to right, transparent, currentColor);
+	}
+	time::after {
+		transform: rotate(180deg);
+	}
+	h1 {
+		margin-top: 1.5svh;
+		font: min(10svh, 10vw)/1.05 'Great Vibes', cursive;
+		letter-spacing: 0;
+		text-wrap: nowrap;
+		text-shadow: 0 0 28px #ffdd9a44;
+	}
+	@media (max-aspect-ratio: 4/5) {
+		header { top: 21%; }
+		h1 { font-size: 14vw; }
+		time { font-size: 0.66rem; }
+	}
+	@media (max-height: 540px) {
+		time { display: none; }
+		h1 { margin: 0; }
+	}
+	@media (max-width: 600px) and (min-aspect-ratio: 4/5) {
+		a { font-size: 0; gap: 0; width: 44px; }
+		header { top: 15%; }
+		time { display: none; }
+		h1 { font-size: 8vw; margin: 0; }
+	}
+</style>

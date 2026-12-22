@@ -1,0 +1,247 @@
+---
+import village from '../assets/christmas/village.webp';
+import portrait from '../assets/christmas/portrait.webp';
+
+interface Props {
+	wishes: string[];
+}
+const { wishes } = Astro.props;
+---
+
+<div class="scene">
+	<div class="landscape">
+		<picture>
+			<source media="(max-aspect-ratio: 4/5)" srcset={portrait.src} />
+			<img src={village.src} fetchpriority="high" alt="A golden star crowns a Christmas tree strung with tiny lights between snow-covered Nordic cottages." />
+		</picture>
+		<button hidden class="tree" aria-label="Send a wave of light up the tree"></button>
+		<button hidden class="star" aria-label="Read a Christmas wish"></button>
+	</div>
+	<canvas aria-hidden="true"></canvas>
+	<div class="controls" hidden>
+		<button class="snow" aria-label="Falling snow" aria-pressed="true" title="Toggle snowfall">
+			<svg viewBox="0 0 24 24" aria-hidden="true">
+				<path d="M12 1v22M9 3l3 3 3-3M9 21l3-3 3 3M2.5 6.5l19 11M2.7 10l4.1-1.1-1.1-4.1M21.3 14l-4.1 1.1 1.1 4.1M2.5 17.5l19-11M5.7 19.2l1.1-4.1L2.7 14M18.3 4.8l-1.1 4.1 4.1 1.1" />
+			</svg>
+		</button>
+		<button class="music" aria-label="Play Silent Night" aria-pressed="false" title="Play Silent Night">
+			<svg viewBox="0 0 24 24" aria-hidden="true">
+				<path d="M9 18V6l11-3v12M9 10l11-3" />
+				<ellipse cx="6" cy="18" rx="3" ry="2.6" />
+				<ellipse cx="17" cy="15" rx="3" ry="2.6" />
+			</svg>
+		</button>
+	</div>
+	<button class="wish" hidden>
+		<svg viewBox="0 0 24 24" aria-hidden="true">
+			<path d="M10 3Q10 13 1 13Q10 13 10 23Q10 13 19 13Q10 13 10 3ZM19 1v6m-3-3h6" />
+		</svg>
+		<span aria-live="polite">
+			<span class="hint">Tap the star for a wish</span>
+			{wishes.map((message) => <span class="message" hidden>{message}</span>)}
+		</span>
+	</button>
+	<noscript><p>{wishes[0]}</p></noscript>
+</div>
+
+<script>
+	import { animateTree } from '../scripts/christmas';
+	import { musicBox } from '../scripts/musicBox';
+
+	const scene = document.querySelector<HTMLElement>('.scene')!;
+	const snow = scene.querySelector<HTMLButtonElement>('.snow')!;
+	const music = scene.querySelector<HTMLButtonElement>('.music')!;
+	const star = scene.querySelector<HTMLButtonElement>('.star')!;
+	const tree = scene.querySelector<HTMLButtonElement>('.tree')!;
+	const wish = scene.querySelector<HTMLButtonElement>('.wish')!;
+	const messages = wish.querySelectorAll<HTMLElement>('.message');
+	const motion = matchMedia('(prefers-reduced-motion: reduce)');
+	const lights = animateTree(scene, motion);
+
+	function setSnow(on: boolean) {
+		snow.setAttribute('aria-pressed', String(on));
+		lights.snowfall(on);
+	}
+	setSnow(!motion.matches);
+	motion.addEventListener('change', (event) => setSnow(!event.matches));
+	snow.onclick = () => setSnow(snow.getAttribute('aria-pressed') !== 'true');
+
+	const toggleMusic = musicBox();
+	music.onclick = () => {
+		const playing = toggleMusic();
+		music.setAttribute('aria-pressed', String(playing));
+		music.title = playing ? 'Stop Silent Night' : 'Play Silent Night';
+	};
+
+	let current = -1;
+	function sendWish() {
+		lights.sparkle(true);
+		wish.querySelector('.hint')!.setAttribute('hidden', '');
+		if (current >= 0) messages[current].hidden = true;
+		current = (current + 1) % messages.length;
+		messages[current].hidden = false;
+		wish.title = 'Another wish';
+		if (!motion.matches) {
+			messages[current].animate(
+				[{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'translateY(0)' }],
+				{ duration: 600, easing: 'ease-out' },
+			);
+		}
+	}
+	tree.onclick = () => lights.sparkle(false);
+	star.onclick = wish.onclick = sendWish;
+	scene.querySelector<HTMLElement>('.controls')!.hidden = false;
+	star.hidden = tree.hidden = wish.hidden = false;
+</script>
+
+<style>
+	.scene, canvas, .scene::after {
+		position: absolute;
+		inset: 0;
+	}
+	.scene {
+		container-type: size;
+	}
+	.landscape {
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		transform: translate(-50%, -50%);
+		height: 100%;
+		width: max(100%, clamp(155cqh, 115cqw, 177.7cqh));
+		/* Coordinates are relative to the uncropped photograph. */
+		--x: 50.15%;
+		--y: 26.35%;
+		--base: 86%;
+		--width: 32%;
+	}
+	img, canvas {
+		width: 100%;
+		height: 100%;
+	}
+	canvas, .scene::after {
+		pointer-events: none;
+	}
+	.scene::after {
+		content: '';
+		background: linear-gradient(transparent 79%, #04122b99 96%, #04122bbf);
+	}
+	button {
+		color: inherit;
+		font: inherit;
+		cursor: pointer;
+		border: none;
+		padding: 0;
+		background: transparent;
+		touch-action: manipulation;
+	}
+	.star, .tree {
+		position: absolute;
+		left: var(--x);
+		top: var(--y);
+	}
+	.star {
+		width: max(60px, 8cqh);
+		aspect-ratio: 1;
+		transform: translate(-50%, -50%);
+		border-radius: 50%;
+		background: radial-gradient(circle, #ffb43255, transparent 67%);
+		mix-blend-mode: screen;
+	}
+	.star:is(:hover, :focus-visible) {
+		background: radial-gradient(circle, #fffbcaa8, #ffb43255 40%, transparent 70%);
+	}
+	.tree {
+		transform: translateX(-50%);
+		height: calc(var(--base) - var(--y));
+		width: var(--width);
+		clip-path: polygon(50% 0, 100% 100%, 0 100%);
+	}
+	.tree:focus-visible {
+		background: #ffdda229;
+	}
+	.controls:not([hidden]), .wish:not([hidden]) {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		position: absolute;
+		z-index: 1;
+	}
+	.controls {
+		top: var(--top);
+		right: var(--inset);
+	}
+	svg {
+		width: 21px;
+		height: 21px;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.5;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	.controls button, .wish:has(.hint:not([hidden])) {
+		background: #10264552;
+		backdrop-filter: blur(10px);
+		border: 1px solid #fff5db55;
+		border-radius: 3rem;
+	}
+	.controls button {
+		display: grid;
+		place-items: center;
+		width: 44px;
+		height: 44px;
+	}
+	.controls [aria-pressed="true"] {
+		color: var(--gold);
+		border-color: #ffdfa289;
+		background: #ffd58c14;
+	}
+	.controls button:hover, .wish:has(.hint:not([hidden])):hover {
+		background: #fff9e921;
+		border-color: var(--gold);
+	}
+	.wish, noscript p {
+		position: absolute;
+		z-index: 1;
+		left: 50%;
+		top: 93%;
+		transform: translate(-50%, -50%);
+		width: max-content;
+		max-width: 92%;
+		min-height: 44px;
+		text-align: center;
+		text-shadow: 0 1px 6px #061831;
+	}
+	.wish:has(.hint:not([hidden])) {
+		padding: 0 1.25rem;
+		font-size: 0.97rem;
+		letter-spacing: 0.02em;
+	}
+	.wish svg {
+		color: var(--gold);
+		flex-shrink: 0;
+	}
+	.message:not([hidden]) { display: block; }
+	.wish:has(.message:not([hidden])) svg { display: none; }
+	.message, noscript p {
+		font: italic clamp(1.05rem, min(5cqw, 2.6cqh), 1.5rem)/1.3 var(--serif);
+		text-wrap: balance;
+	}
+	@media (max-aspect-ratio: 4/5) {
+		.landscape {
+			width: max(100%, 46.15cqh);
+			height: clamp(100%, 190cqw, 124%);
+			--x: 50.45%;
+			--y: 36.2%;
+			--base: 77%;
+			--width: 77%;
+		}
+		.wish, noscript p { top: 91%; }
+	}
+	@media (max-height: 540px) {
+		.controls { gap: 0.4rem; }
+		.controls button { width: 38px; height: 38px; }
+		.wish, noscript p { top: 91%; }
+	}
+</style>
