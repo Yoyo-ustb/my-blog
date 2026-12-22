@@ -16,7 +16,7 @@ const date = pubDate.toLocaleDateString('en-US', {
 		<BaseHead title={`${title} | ${SITE_TITLE}`} description={description} image={heroImage} />
 		<link rel="preload" as="font" href="/fonts/great-vibes-latin.woff2" type="font/woff2" crossorigin />
 	</head>
-	<body>
+	<body class="postcard">
 		<main>
 			<a href="/">
 				<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
@@ -39,7 +39,7 @@ const date = pubDate.toLocaleDateString('en-US', {
 		src: url('/fonts/great-vibes-latin.woff2') format('woff2');
 		font-display: swap;
 	}
-	body {
+	body.postcard {
 		background: #061831;
 		color: #fff9e9;
 		padding: 0;
