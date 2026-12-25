@@ -26,6 +26,8 @@ There are only two syntax errors to look for: an `E` without a matching `F`, or 
 
 Because `n` is larger than every ordinary number in the input, each loop falls into one of a few simple cases.
 
+<div class="table-wrap">
+
 | Start | End | Number of iterations | Contribution to the exponent |
 | --- | --- | --- | --- |
 | integer | integer, `x <= y` | fixed | 0 |
@@ -33,6 +35,8 @@ Because `n` is larger than every ordinary number in the input, each loop falls i
 | integer | `n` | proportional to `n` | +1 |
 | `n` | integer | 0 | 0 |
 | `n` | `n` | 1 | 0 |
+
+</div>
 
 For example, `F i 2 5` runs four times, which is still `O(1)`. `F i 5 2` never enters its body. The comparison is `left > right`: equal bounds still execute once.
 

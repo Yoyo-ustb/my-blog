@@ -10,7 +10,7 @@ const { title, description, pubDate, updatedDate, heroImage, isCodeNote } = Astr
 ---
 
 <SiteLayout title={title} description={description} image={heroImage}>
-	<article class="prose">
+	<article class:list={['prose', { 'code-note': isCodeNote }]}>
 		<header>
 			<div class="byline">
 				{isCodeNote ? <a href="/blog/code/">Code Notes</a> : <a href="/blog/">Writing</a>}
