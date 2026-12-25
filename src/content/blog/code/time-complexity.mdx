@@ -1,0 +1,313 @@
+---
+title: 'How Deep Can the Loops Go?'
+description: 'A stack-based way to validate nested loops and recover their actual time complexity.'
+pubDate: '2026-12-25'
+---
+
+Today I worked on [Luogu P3952 (Time Complexity)](https://www.luogu.com.cn/problem/P3952). The input describes a small program one line at a time. A loop looks like this:
+
+```text
+F i x y
+    loop body
+E
+```
+
+The variable starts at `x`, increases by one, and stops after passing `y`. Both bounds are either a positive integer smaller than 100 or `n`, where `n` is much larger than every ordinary integer.
+
+The problem also gives a claimed complexity such as `O(1)` or `O(n^2)`. For each program, I have to print:
+
+- `ERR` if the loop syntax is invalid.
+- `Yes` if the syntax is valid and the actual complexity matches.
+- `No` if the syntax is valid but the complexity does not match.
+
+There are only two syntax errors to look for: an `E` without a matching `F`, or a loop variable being declared again before its earlier scope has ended. A loop that never runs still has to be checked, so I cannot skip its body while parsing.
+
+## Classifying one loop
+
+Because `n` is larger than every ordinary number in the input, each loop falls into one of a few simple cases.
+
+| Start | End | Number of iterations | Contribution to the exponent |
+| --- | --- | --- | --- |
+| integer | integer, `x <= y` | fixed | 0 |
+| integer | integer, `x > y` | 0 | 0 |
+| integer | `n` | proportional to `n` | +1 |
+| `n` | integer | 0 | 0 |
+| `n` | `n` | 1 | 0 |
+
+For example, `F i 2 5` runs four times, which is still `O(1)`. `F i 5 2` never enters its body. The comparison is `left > right`: equal bounds still execute once.
+
+The only loop that contributes an `n` is an ordinary integer to `n`:
+
+```text
+F i 1 n
+```
+
+On the other hand, `F i n 4` is already empty when it starts, and `F i n n` runs exactly once.
+
+## The largest exponent matters
+
+Two loops next to each other do not multiply their complexities:
+
+```text
+F i 1 n
+E
+F j 1 n
+E
+```
+
+Their total is `O(n) + O(n)`, which is still `O(n)`. Nested loops are different:
+
+```text
+F i 1 n
+F j 1 n
+E
+E
+```
+
+Here the inner loop runs for every iteration of the outer loop, so the result is `O(n^2)`.
+
+That means I need two counters:
+
+- `currentPower` is the exponent along the currently open nesting path.
+- `maxPower` is the largest value reached by any path in the program.
+
+Entering an active integer-to-`n` loop increments `currentPower`. Leaving it decrements the same amount. Every time the value increases, I update `maxPower`.
+
+## Tracking scopes without running the program
+
+The loop variable is a scope rule, so a small array is enough to track it:
+
+```cpp
+bool used[26] = {};
+int id = variable - 'a';
+```
+
+If `used[id]` is already true when an `F` appears, the declaration is invalid. When the matching `E` arrives, the variable is released.
+
+There is one more state to preserve. Consider this program:
+
+```text
+F i n 4
+F j 1 n
+E
+E
+```
+
+The outer loop is empty, so the inner loop will never execute either. Its syntax still matters, though. I use `active` to record whether the current nesting path can execute. An inactive loop can still push a frame, check its variable, and match its `E`; it simply does not add to the complexity.
+
+Each open loop gets one stack frame:
+
+```cpp
+struct Frame
+{
+    int variable;
+    bool inserted;
+    bool previousActive;
+    int addedPower;
+};
+```
+
+`inserted` is important for duplicate variables. If an inner `F i ...` repeats an outer `i`, it must not clear the outer variable when its own `E` appears. `previousActive` lets `E` restore the state from before the current loop. `addedPower` records whether this frame increased `currentPower`.
+
+## Processing `F` and `E`
+
+For an `F`, I first check the variable and classify the bounds. Then I combine the result with the outer execution state:
+
+```cpp
+bool previousActive = active;
+bool currentActive = active && !zeroLoop;
+int addedPower = 0;
+
+if (currentActive && growsWithN)
+{
+    currentPower++;
+    addedPower = 1;
+    maxPower = max(maxPower, currentPower);
+}
+
+active = currentActive;
+frames.push_back({id, inserted, previousActive, addedPower});
+```
+
+For an `E`, the top frame is the loop that ends. I release its variable only when this frame really inserted it, then restore both counters and the execution state.
+
+```cpp
+Frame frame = frames.back();
+frames.pop_back();
+
+if (frame.inserted)
+{
+    used[frame.variable] = false;
+}
+
+currentPower -= frame.addedPower;
+active = frame.previousActive;
+```
+
+## The complete solution
+
+```cpp
+#include <algorithm>
+#include <iostream>
+#include <string>
+#include <vector>
+
+using namespace std;
+
+struct Frame
+{
+    int variable;          // 0 for 'a', 1 for 'b', and so on
+    bool inserted;         // whether this F added the variable to the set
+    bool previousActive;   // whether the outer path could execute
+    int addedPower;        // whether this loop added one n to the exponent
+};
+
+int main()
+{
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    int T;
+    cin >> T;
+
+    while (T--)
+    {
+        int L;
+        string target;
+        cin >> L >> target;
+
+        int expectedPower = 0;
+        if (target != "O(1)")
+        {
+            // In O(n^w), w is between index 4 and the character before ')'.
+            expectedPower = stoi(target.substr(4, target.size() - 5));
+        }
+
+        vector<Frame> frames;
+        bool used[26] = {};
+
+        bool error = false;
+        bool active = true;
+        int currentPower = 0;
+        int maxPower = 0;
+
+        for (int line = 0; line < L; line++)
+        {
+            char operation;
+            cin >> operation;
+
+            if (operation == 'F')
+            {
+                char variable;
+                string x, y;
+                cin >> variable >> x >> y;
+
+                int id = variable - 'a';
+                bool inserted = false;
+
+                if (used[id])
+                {
+                    error = true;
+                }
+                else
+                {
+                    used[id] = true;
+                    inserted = true;
+                }
+
+                bool zeroLoop = false;
+                bool growsWithN = false;
+
+                if (x == "n" && y != "n")
+                {
+                    // n is larger than every ordinary integer.
+                    zeroLoop = true;
+                }
+                else if (x != "n" && y == "n")
+                {
+                    growsWithN = true;
+                }
+                else if (x != "n" && y != "n")
+                {
+                    int left = stoi(x);
+                    int right = stoi(y);
+
+                    if (left > right)
+                    {
+                        zeroLoop = true;
+                    }
+                }
+                // n to n runs once, so it stays O(1).
+
+                bool previousActive = active;
+                bool currentActive = active && !zeroLoop;
+                int addedPower = 0;
+
+                if (currentActive && growsWithN)
+                {
+                    currentPower++;
+                    addedPower = 1;
+                    maxPower = max(maxPower, currentPower);
+                }
+
+                active = currentActive;
+                frames.push_back(
+                    {id, inserted, previousActive, addedPower});
+            }
+            else if (operation == 'E')
+            {
+                if (frames.empty())
+                {
+                    error = true;
+                    continue;
+                }
+
+                Frame frame = frames.back();
+                frames.pop_back();
+
+                if (frame.inserted)
+                {
+                    used[frame.variable] = false;
+                }
+
+                currentPower -= frame.addedPower;
+                active = frame.previousActive;
+            }
+        }
+
+        // Every F must have a matching E.
+        if (!frames.empty())
+        {
+            error = true;
+        }
+
+        if (error)
+        {
+            cout << "ERR\n";
+        }
+        else if (maxPower == expectedPower)
+        {
+            cout << "Yes\n";
+        }
+        else
+        {
+            cout << "No\n";
+        }
+    }
+
+    return 0;
+}
+```
+
+For the nested example, the first `F` raises `currentPower` to 1 and `maxPower` to 1. The second raises both to 2. The two `E` lines then bring `currentPower` back to zero, while `maxPower` stays at 2. The program therefore has complexity `O(n^2)`.
+
+## A few details worth keeping straight
+
+- `left == right` is one iteration, so it is not an empty loop.
+- A duplicate variable inside an inactive loop is still a syntax error.
+- After finding an error, I keep reading the remaining lines so the next test case stays aligned.
+- `x` and `y` are strings because either one may be `n`. I call `stoi` only after checking for `n`.
+- Separate loops contribute to the same maximum path only when they are nested. They should not be summed just because they appear in one program.
+- Before calling `frames.back()`, I check that the stack is not empty.
+
+Each line is processed once. If a program has `L` lines, the time complexity is **O(L)** and the stack and state use **O(L)** space in the worst case.
