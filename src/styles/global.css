@@ -165,9 +165,9 @@ time {
 }
 
 .prose.code-note .table-wrap {
-	--wide-content-width: min(52rem, calc(100vw - 2rem));
-	width: var(--wide-content-width);
-	margin-left: calc((100% - var(--wide-content-width)) / 2);
+	width: 100%;
+	max-width: 100%;
+	margin-left: 0;
 	overflow-x: auto;
 }
 .prose.code-note .table-wrap table {
@@ -181,25 +181,10 @@ time {
 	white-space: nowrap;
 }
 .prose.code-note pre {
-	--wide-content-width: min(52rem, calc(100vw - 2rem));
-	width: var(--wide-content-width);
-	margin-left: calc((100% - var(--wide-content-width)) / 2);
-}
-
-@media (max-width: 52rem) {
-	.prose.code-note .table-wrap,
-	.prose.code-note pre {
-		width: calc(100% + 2rem);
-		max-width: calc(100vw - 2rem);
-		margin-left: -1rem;
-	}
-}
-
-@media (max-width: 44rem) {
-	.prose.code-note .table-wrap,
-	.prose.code-note pre {
-		width: 100%;
-		max-width: 100%;
-		margin-left: 0;
-	}
+	width: 100%;
+	max-width: 100%;
+	margin-left: 0;
+	overflow-x: auto;
+	white-space: pre;
+	overflow-wrap: normal;
 }
